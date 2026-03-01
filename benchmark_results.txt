@@ -1,0 +1,18 @@
+
+
+===========================================
+       📊 BENCHMARK REPORT 
+===========================================
+Total Tests: 4
+Success Rate: 100.0%
+Total Retries Used: 1
+Avg Retries per Test: 0.2
+Total Duration: 6.53s
+
+--- DETAILED BREAKDOWN ---
+TEST NAME                 | STATUS     | RETRIES  | TIME  
+------------------------------------------------------------
+Simple Hello World        | ✅ success | 0        | 1.39s
+Factorial Recursion       | ✅ success | 0        | 1.31s
+Missing Semicolon (Simulated) | ✅ success | 1        | 2.89s
+Math Library Usage        | ✅ success | 0        | 0.94s

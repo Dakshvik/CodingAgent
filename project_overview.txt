@@ -1,0 +1,53 @@
+# Project Overview
+
+## General Overview
+
+This project is an **autonomous AI agent for C programming** that automates the entire lifecycle of code creation. It goes beyond simple code generation by acting as a diligent developer that writes, compiles, debugs, and tests its own code.
+
+When a user provides a request (e.g., "Write a calculator in C"), the agent:
+1.  **Writes the code**.
+2.  **Compiles it** using `gcc`.
+3.  **Auto-fixes errors**: If compilation fails, it analyzes the error. For complex issues, it autonomously searches **StackOverflow** for solutions and applies the fix.
+4.  **Tests the program**: It generates relevant test inputs (e.g., numbers for a calculator) and runs the binary to ensure it works correctly.
+
+It is designed to be a robust coding assistant that doesn't just give you code that *might* work, but code that *has been verified* to compile and run.
+
+## Technical Overview
+
+The system is built as a state machine using **LangGraph** and **Python**, orchestrating a workflow between an LLM and local development tools.
+
+### 1. Core Architecture
+*   **Framework**: `LangGraph` (for state management and workflow control) and `LangChain` (for LLM abstraction).
+*   **LLM Provider**: **Groq** (using `llama-3.3-70b-versatile`), chosen for its high-speed inference which is critical for agentic loops.
+*   **External Data**: **StackExchange API** is used to fetch real-world solutions for complex compilation errors.
+
+### 2. Workflow Implementation (`main.py`)
+The application is defined as a `StateGraph` with the following nodes:
+
+*   **`coder_node`**:
+    *   Takes the user's natural language request.
+    *   Generates a complete, standard C file (system prompts ensure no markdown formatting or explanations are included in the raw output).
+
+*   **`compiler_node`**:
+    *   Writes the generated string to `temp.c`.
+    *   Executes `gcc temp.c -o a.out` using Python's `subprocess` module.
+    *   Captures `stderr` to detect compilation errors.
+
+*   **`fixer_node` (The Intelligent Debugger)**:
+    *   Triggered if compilation fails.
+    *   **Decision Logic**: The LLM analyzes the error message.
+        *   **Simple Error**: It fixes typos or missing semicolons directly.
+        *   **Complex Error**: It calls the `search_stackoverflow_tool` (defined in `custom_tool.py`).
+    *   **Tool Usage**: Queries StackOverflow for the specific error, retrieves the accepted answer, and uses that context to rewrite the code.
+
+*   **`tester_node`**:
+    *   Triggered if compilation succeeds.
+    *   LLM analyzes the C code to determine required inputs (e.g., "This code uses `scanf` for two integers").
+    *   Generates the raw input data.
+    *   Runs the compiled binary `./a.out` with these inputs and verifies the execution does not crash.
+
+### 3. Key Libraries & Tools
+*   **`subprocess`**: For interfacing with the local C compiler (`gcc`) and executing binaries.
+*   **`requests`**: For interacting with the StackExchange API.
+*   **`dotenv`**: For managing `GROQ_API_KEY` and `STACK_EXCHANGE_KEY`.
+*   **Regex**: Used in `clean_code_output` to parse LLM responses and extract pure code blocks.
